@@ -186,7 +186,7 @@ public class StaffApiResource {
     @Produces({ MediaType.WILDCARD })
     @RequestBody(description = "Upload staff template", content = {
             @Content(mediaType = MediaType.MULTIPART_FORM_DATA, schema = @Schema(implementation = StaffUploadRequest.class)) })
-    public Long postTemplate(@FormDataParam("file") InputStream uploadedInputStream,
+    public StaffUpdateResponse postTemplate(@FormDataParam("file") InputStream uploadedInputStream,
             @FormDataParam("file") FormDataContentDisposition fileDetail, @FormDataParam("locale") final String locale,
             @FormDataParam("dateFormat") final String dateFormat) {
         final var command = new StaffUploadCommand();
@@ -196,7 +196,6 @@ public class StaffApiResource {
 
         final Supplier<StaffUpdateResponse> response = dispatcher.dispatch(command);
 
-        // TODO: return the whole body, a number is not a valid JSON element!
-        return response.get().getResourceId();
+        return response.get();
     }
 }
