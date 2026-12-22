@@ -93,7 +93,7 @@ public class SearchParameters {
     }
 
     public boolean hasOffset() {
-        return this.offset != null;
+        return this.offset != null && this.offset >= 0;
     }
 
     public boolean hasHierarchy() {
