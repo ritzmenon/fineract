@@ -154,7 +154,7 @@ public class CollectionSheetWritePlatformServiceJpaRepositoryImpl implements Col
             } catch (NoAuthorizationException e) {
                 throw e;
             } catch (Exception e) {
-                // TODO: handle exception
+                throw e;
             }
         }
         changes.put("SavingsTransactions", depositTransactionIds);
