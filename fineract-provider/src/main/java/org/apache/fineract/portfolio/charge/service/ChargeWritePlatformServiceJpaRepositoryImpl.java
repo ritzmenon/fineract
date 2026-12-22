@@ -236,9 +236,15 @@ public class ChargeWritePlatformServiceJpaRepositoryImpl implements ChargeWriteP
                 .isPresent();
 
         // TODO: Change error messages around:
-        if (!loanProducts.isEmpty() || isChargeExistWithLoans || isChargeExistWithSavings || isChargeExistWithWorkingCapitalLoan) {
+        if (!loanProducts.isEmpty() || isChargeExistWithLoans) {
             throw new ChargeCannotBeDeletedException("error.msg.charge.cannot.be.deleted.it.is.already.used.in.loan",
                     "This charge cannot be deleted, it is already used in loan");
+        } else if (isChargeExistWithSavings) {
+            throw new ChargeCannotBeDeletedException("error.msg.charge.cannot.be.deleted.it.is.already.used.in.savings",
+                    "This charge cannot be deleted, it is already used in savings");
+        } else if (isChargeExistWithWorkingCapitalLoan) {
+            throw new ChargeCannotBeDeletedException("error.msg.charge.cannot.be.deleted.it.is.already.used.in.working.capital.loan",
+                    "This charge cannot be deleted, it is already used in working capital loan");
         }
 
         chargeForDelete.delete();
