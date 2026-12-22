@@ -76,6 +76,12 @@ public class TemplateDomainServiceImpl implements TemplateDomainService {
         // FIXME: handle cases where data integrity constraints are fired from
         // database when saving.
 
+        if (request.getType() < 0 || request.getType() >= TemplateType.values().length ||
+                request.getEntity() < 0 || request.getEntity() >= TemplateEntity.values().length ||
+                request.getName() == null || request.getText() == null) {
+            throw new IllegalArgumentException();
+        }
+
         var template = new Template().setName(request.getName()).setType(TemplateType.values()[request.getType()])
                 .setEntity(TemplateEntity.values()[request.getEntity()]).setText(request.getText());
 
