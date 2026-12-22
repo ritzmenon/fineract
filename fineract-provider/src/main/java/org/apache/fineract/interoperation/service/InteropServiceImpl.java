@@ -618,14 +618,12 @@ public class InteropServiceImpl implements InteropService {
     }
 
     PaymentType findPaymentType() {
+        String configuredPaymentTypeName = configurationDomainService.retrieveInteropPaymentType();
         List<PaymentType> paymentTypes = paymentTypeRepository.findAll();
         for (PaymentType paymentType : paymentTypes) {
-            if (!paymentType.getIsCashPayment()) {
+            if (!paymentType.getIsCashPayment() && paymentType.getName().equals(configuredPaymentTypeName)) {
                 return paymentType;
             }
-            // TODO: for now first not cash is retured:
-            // 1. must be added as initial setup,
-            // 2. if more than one non-cashe type added then update this code
         }
         return null;
     }
