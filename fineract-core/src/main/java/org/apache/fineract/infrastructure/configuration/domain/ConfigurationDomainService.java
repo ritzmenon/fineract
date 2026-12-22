@@ -109,6 +109,8 @@ public interface ConfigurationDomainService {
 
     boolean isFirstRepaymentDateAfterRescheduleAllowedOnHoliday();
 
+    String retrieveInteropPaymentType();
+
     /**
      * Returned as the comma-separated canonical values (e.g. {@code Asset,Liability}) rather than a list of
      * {@link AccountMappingForPaymentTypeConfig}, because the string is passed through unchanged to the savings product

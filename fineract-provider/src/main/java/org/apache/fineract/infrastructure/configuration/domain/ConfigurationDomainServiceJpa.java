@@ -271,6 +271,11 @@ public class ConfigurationDomainServiceJpa implements ConfigurationDomainService
     }
 
     @Override
+    public String retrieveInteropPaymentType() {
+        return getGlobalConfigurationPropertyData("interop-payment-type").getStringValue();
+    }
+
+    @Override
     public boolean isInterestToBeRecoveredFirstWhenGreaterThanEMI() {
         return getGlobalConfigurationPropertyData(GlobalConfigurationConstants.IS_INTEREST_TO_BE_RECOVERED_FIRST_WHEN_GREATER_THAN_EMI)
                 .isEnabled();
