@@ -41,6 +41,14 @@ public class SearchParameters {
     private Integer offset;
     @Getter(AccessLevel.NONE)
     private Integer limit;
+
+    public Integer getOffset() {
+        if (offset != null && offset < 0) {
+            throw new org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException(
+                "error.search.parameters.offset", "Offset cannot be negative", "offset");
+        }
+        return offset;
+    }
     private String orderBy;
     private String sortOrder;
     private String accountNo;
