@@ -18,10 +18,13 @@
  */
 package org.apache.fineract.template.service;
 
+import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.command.jdbc.store.mapping.CommandMapper;
+import org.apache.fineract.infrastructure.core.data.ApiParameterError;
+import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException;
 import org.apache.fineract.template.data.TemplateCreateRequest;
 import org.apache.fineract.template.data.TemplateCreateResponse;
 import org.apache.fineract.template.data.TemplateData;
@@ -38,6 +41,7 @@ import org.apache.fineract.template.exception.TemplateTypeInvalidException;
 import org.apache.fineract.template.mapper.TemplateMapper;
 import org.apache.fineract.template.mapper.TemplateMapperDataMapper;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -71,15 +75,17 @@ public class TemplateDomainServiceImpl implements TemplateDomainService {
     @Transactional
     @Override
     public TemplateCreateResponse createTemplate(TemplateCreateRequest request) {
-        // FIXME: no validation here of the data in the command object, is
-        // name, text populated etc
-        // FIXME: handle cases where data integrity constraints are fired from
-        // database when saving.
+        validateRequest(request.getName(), request.getText(), request.getType(), request.getEntity());
 
         var template = new Template().setName(request.getName()).setType(TemplateType.values()[request.getType()])
                 .setEntity(TemplateEntity.values()[request.getEntity()]).setText(request.getText());
 
-        templateRepository.saveAndFlush(template);
+        try {
+            templateRepository.saveAndFlush(template);
+        } catch (DataIntegrityViolationException e) {
+            throw new PlatformApiDataValidationException("error.msg.template.data.integrity", "Template data violates database constraints",
+                    List.of(ApiParameterError.generalError("error.msg.template.data.integrity", "Template data violates database constraints")), e);
+        }
 
         return TemplateCreateResponse.builder().resourceId(template.getId()).build();
     }
@@ -87,10 +93,7 @@ public class TemplateDomainServiceImpl implements TemplateDomainService {
     @Transactional
     @Override
     public TemplateUpdateResponse updateTemplate(TemplateUpdateRequest request) {
-        // FIXME: no validation here of the data in the command object, is
-        // name, text populated etc
-        // FIXME: handle cases where data integrity constraints are fired from
-        // database when saving.
+        validateRequest(request.getName(), request.getText(), request.getType(), request.getEntity());
 
         var template = templateRepository.findById(request.getId()).orElseThrow(() -> new TemplateNotFoundException(request.getId()));
         template.setName(request.getName());
@@ -110,7 +113,12 @@ public class TemplateDomainServiceImpl implements TemplateDomainService {
 
         template.setMappers(templateMapperDataMapper.map(request.getMappers()));
 
-        this.templateRepository.saveAndFlush(template);
+        try {
+            this.templateRepository.saveAndFlush(template);
+        } catch (DataIntegrityViolationException e) {
+            throw new PlatformApiDataValidationException("error.msg.template.data.integrity", "Template data violates database constraints",
+                    List.of(ApiParameterError.generalError("error.msg.template.data.integrity", "Template data violates database constraints")), e);
+        }
 
         return TemplateUpdateResponse.builder().resourceId(request.getId()).build();
     }
@@ -128,5 +136,26 @@ public class TemplateDomainServiceImpl implements TemplateDomainService {
     @Override
     public List<TemplateData> getAllByEntityAndType(final TemplateEntity entity, final TemplateType type) {
         return templateMapper.map(templateRepository.findByEntityAndType(entity, type));
+    }
+
+    private void validateRequest(String name, String text, Integer type, Integer entity) {
+        List<ApiParameterError> errors = new ArrayList<>();
+
+        if (name == null || name.isBlank()) {
+            errors.add(ApiParameterError.parameterError("error.msg.template.name.required", "Template name must be provided", "name"));
+        }
+        if (text == null || text.isBlank()) {
+            errors.add(ApiParameterError.parameterError("error.msg.template.text.required", "Template text must be provided", "text"));
+        }
+        if (type == null || type < 0 || type >= TemplateType.values().length) {
+            errors.add(ApiParameterError.parameterError("error.msg.template.type.invalid", "Template type is invalid", "type"));
+        }
+        if (entity == null || entity < 0 || entity >= TemplateEntity.values().length) {
+            errors.add(ApiParameterError.parameterError("error.msg.template.entity.invalid", "Template entity is invalid", "entity"));
+        }
+
+        if (!errors.isEmpty()) {
+            throw new PlatformApiDataValidationException("error.msg.validation.errors.exist", "Template validation errors exist", errors);
+        }
     }
 }
